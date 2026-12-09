@@ -1,0 +1,48 @@
+cmake_minimum_required(VERSION 3.22)
+project(PrintIS_test VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(default_server ON)
+else()
+    set(default_server OFF)
+endif()
+option(PRINTIS_BUILD_SERVER "Build the Linux service and admin CLI" ${default_server})
+option(PRINTIS_BUILD_CLIENT "Build the desktop client" ON)
+
+if(PRINTIS_BUILD_SERVER OR PRINTIS_BUILD_CLIENT)
+    find_package(Qt6 6.10 REQUIRED COMPONENTS Core Network Pdf)
+    add_library(printis-common STATIC src/PrintOptions.cpp)
+    target_link_libraries(printis-common PUBLIC Qt6::Core Qt6::Network Qt6::Pdf)
+endif()
+
+if(PRINTIS_BUILD_SERVER)
+    find_package(Qt6 6.10 REQUIRED COMPONENTS HttpServer Sql)
+    find_package(Cups REQUIRED)
+    add_library(printis-store STATIC src/Store.cpp)
+    target_link_libraries(printis-store PUBLIC printis-common Qt6::Sql)
+
+    add_executable(printis-server src/Server.cpp src/PrintQueue.cpp src/Cups.cpp)
+    target_link_libraries(printis-server PRIVATE printis-store Qt6::HttpServer Cups::Cups)
+
+    add_executable(printis-admin src/Admin.cpp)
+    target_link_libraries(printis-admin PRIVATE printis-store)
+    install(TARGETS printis-server printis-admin RUNTIME DESTINATION bin)
+endif()
+
+if(PRINTIS_BUILD_CLIENT)
+    find_package(Qt6 6.10 REQUIRED COMPONENTS Widgets)
+    add_executable(printis-client WIN32 src/Client.cpp)
+    target_link_libraries(printis-client PRIVATE printis-common Qt6::Widgets)
+endif()
+
+include(CTest)
+if(BUILD_TESTING AND PRINTIS_BUILD_SERVER)
+    add_executable(printis-periods-test tests/Periods.cpp)
+    target_link_libraries(printis-periods-test PRIVATE printis-store)
+    add_test(NAME printis-periods COMMAND printis-periods-test)
+endif()

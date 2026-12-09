@@ -1,0 +1,22 @@
+[Unit]
+Description=PrintIS controlled printing service
+After=network-online.target cups.service
+Wants=network-online.target cups.service
+
+[Service]
+Type=simple
+User=printis
+Group=printis
+StateDirectory=printis
+StateDirectoryMode=0700
+EnvironmentFile=/etc/printis/server.env
+ExecStart=/usr/local/bin/printis-server --data-dir /var/lib/printis --listen ${PRINTIS_LISTEN} --port 8443 --printer ${PRINTIS_PRINTER} --cert /etc/printis/server.pem --key /etc/printis/server.key
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
