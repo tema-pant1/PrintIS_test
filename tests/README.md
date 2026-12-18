@@ -42,7 +42,7 @@ python3 tests/load.py build/deb/usr/bin
 
 ```text
 74e7b253fd73a695ebeb5b1a35bc46609c1caf4d4945067582b7b6dc2e43bfec  PrintIS-Client-Setup.exe
-03ee6b2a451bc950b4b84d569698cb2b39d80dec98f3652c2ec64dff4e22f6cf  PrintIS-Server.deb
+eda353032924cf14bc3546165a38c0061e998537170ceb2ab7f9fe6f8cc1e92d  PrintIS-Server.deb
 ```
 
 Для проверки скопированного установщика используйте `Get-FileHash .\PrintIS-Client-Setup.exe` в PowerShell или `sha256sum PrintIS-Server.deb` в Linux. Установщик Windows не имеет цифровой подписи.
