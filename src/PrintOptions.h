@@ -6,7 +6,7 @@
 
 namespace printis {
 
-constexpr qint64 maxPdfBytes = 20 * 1024 * 1024;
+constexpr qint64 chunkSize = 4 * 1024 * 1024;
 
 struct PrintOptions {
     QString fileName;
@@ -24,10 +24,10 @@ struct PrintOptions {
     static PrintOptions fromJson(const QJsonObject &object);
 };
 
-int pdfPageCount(const QString &path);
+QJsonObject inspectPdf(const QString &path, bool hash = true);
 QString normalizedIp(const QHostAddress &address);
 QString newId();
 QString statusLabel(const QString &status);
 QString quotaMessage(qint64 required, qint64 daily, qint64 weekly);
 
-}
+} // namespace printis

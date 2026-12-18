@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+case "$1" in
+ configure|abort-upgrade|abort-remove)
+   getent passwd printis >/dev/null || adduser --system --group --home /var/lib/printis --no-create-home printis
+   for folder in /var/lib/printis /var/lib/printis/jobs /var/lib/printis/uploads /var/lib/printis/simulation /var/lib/printis/simulation/jobs /var/lib/printis/simulation/uploads /var/backups/printis; do
+     install -d -m700 -o printis -g printis "$folder"
+   done
+   systemctl daemon-reload
+   systemctl enable printis.service printis-verify.service
+   systemctl start cups.service || echo 'CUPS недоступна. Настройте принтер позднее.'
+   if [ ! -e /var/lib/printis/initialized ]; then
+     /usr/lib/printis/usb.py || echo 'Автонастройка не удалась. Выберите очередь через sudo pis setup.'
+   fi
+   /usr/lib/printis/upgrade.py verify
+   echo 'Настройте PrintIS командой sudo pis setup'
+ ;;
+esac

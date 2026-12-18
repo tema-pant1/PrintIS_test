@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+case "$1" in
+ install|upgrade)
+  if command -v pis >/dev/null 2>&1; then
+    if [ "$(command -v pis)" != /usr/bin/pis ] || ! dpkg-query -S /usr/bin/pis 2>/dev/null | grep -q '^printis-server:'; then
+      echo 'Конфликт имён. Уже установлена другая программа pis.' >&2
+      exit 1
+    fi
+  fi
+  if [ -x /usr/lib/printis/upgrade.py ] && [ -f /var/lib/printis/printis.db ]; then
+    /usr/lib/printis/upgrade.py prepare
+  fi
+ ;;
+esac

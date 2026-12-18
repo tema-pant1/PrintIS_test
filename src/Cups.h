@@ -15,6 +15,7 @@ struct Printer {
     QString error;
     QString name;
     bool reachable = false;
+    int state = 0;
 
     QString validate(const PrintOptions &options) const;
 };
@@ -35,7 +36,7 @@ struct Submission {
 };
 
 class Cups {
-public:
+  public:
     Cups(QString queue, QString socket);
 
     Printer printer() const;
@@ -45,10 +46,10 @@ public:
     void release(int id) const;
     void cancel(int id) const;
 
-private:
+  private:
     QByteArray socket_;
     QByteArray resource_;
     QByteArray uri_;
 };
 
-}
+} // namespace printis

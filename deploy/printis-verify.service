@@ -1,0 +1,13 @@
+[Unit]
+Description=PrintIS update recovery
+ConditionPathExists=/var/lib/printis-upgrade/ready
+After=printis.service
+Wants=printis.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/printis/upgrade.py verify
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target

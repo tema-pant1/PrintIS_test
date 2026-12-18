@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+if [ "$1" = purge ]; then
+ rm -rf /var/lib/printis /var/backups/printis /etc/printis /var/lib/printis-upgrade
+fi
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+ systemctl daemon-reload
+fi
